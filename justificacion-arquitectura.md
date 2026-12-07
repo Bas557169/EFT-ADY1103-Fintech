@@ -13,16 +13,16 @@ Un incidente operativo de Nivel 1 causado por reintentos sin límite ante la deg
 
 ## 2. Herramienta por función
 
-| Función | Herramienta | Indicador de la pauta | Por qué esta herramienta |
-|---|---|---|---|
-| Métricas de infraestructura | CloudWatch Agent (memoria y disco) y métrica nativa de EC2 (CPU) para la instancia; Prometheus con el simulador para consultas PromQL | 1, 3, 4 | Permite correlacionar recursos del sistema operativo (`mem_used_percent`, `disk_used_percent`, `CPUUtilization`) con señales internas de proceso (descriptores de archivo, hilos y latencia DNS) antes de que impacten los indicadores de negocio. |
-| Visualización técnica y de negocio | Grafana | 13 | Unifica fuentes heterogéneas (Prometheus y Amazon CloudWatch) en dashboards diferenciados por perfil: técnico para SRE (latencia p95, 5xx, saturación) y ejecutivo para FinOps y Gerencia (transacciones exitosas/fallidas y pérdidas en USD). |
-| Logs de la aplicación | CloudWatch Agent y CloudWatch Logs | 6, 14 | Centraliza y persiste los registros transaccionales (`sre_transactions.log`) en un grupo de logs administrado con retención definida, evitando pérdida de evidencia forense si la instancia EC2 se reinicia o escala. |
-| Métrica personalizada desde logs | Filtro métrico de CloudWatch | 6, 7, 14 | Transforma eventos de texto plano (`500`, `502`, `503`, `504`) en series temporales numéricas (`Errores5xxIncidente`) en tiempo real sin necesidad de modificar el código fuente de la aplicación transaccional. |
-| Alarma y notificación | CloudWatch Alarms y SNS | 7, 10 | Automatiza la detección de desvíos sobre el SLO de errores en menos de 2 minutos y despacha notificaciones inmediatas por correo electrónico al equipo de guardia, eliminando el retraso de detección reportado en el post-mortem (minuto 7). |
-| Costos | Telemetría de costos (`inyector_telemetria_finops.py`) leída desde CloudWatch | 9, 15, 16 | Expone el gasto diario acumulado (`UnblendedCost`) desglosado por servicio y rubro dentro del mismo ecosistema de observabilidad, vinculando el consumo de infraestructura con el costo operativo del incidente. |
-| Atribución de gastos | Etiquetas (tags) de AWS | 8 | Permite segmentar y auditar costos e infraestructura por dimensión organizacional (`Rubro=Fintech`, `Entorno=Produccion`, `Proyecto=EFT-ADY1103`), facilitando la asignación financiera (chargeback/showback). |
-| Control de presupuesto de costos | Alarma de CloudWatch sobre `UnblendedCost`, con periodo diario y umbral igual al presupuesto diario (presupuesto mensual ÷ 30) | 9, 16 | Previene sobrecostos silenciosos por autoescalado descontrolado o retención excesiva de logs al disparar una alerta preventiva en cuanto el gasto diario proyectado supera el presupuesto asignado. |
+| Función | Herramienta | Por qué esta herramienta |
+|---|---|---|
+| Métricas de infraestructura | CloudWatch Agent (memoria y disco) y métrica nativa de EC2 (CPU) para la instancia; Prometheus con el simulador para consultas PromQL | Permite correlacionar recursos del sistema operativo (`mem_used_percent`, `disk_used_percent`, `CPUUtilization`) con señales internas de proceso (descriptores de archivo, hilos y latencia DNS) antes de que impacten los indicadores de negocio. |
+| Visualización técnica y de negocio | Grafana | Unifica fuentes heterogéneas (Prometheus y Amazon CloudWatch) en dashboards diferenciados por perfil: técnico para SRE (latencia p95, 5xx, saturación) y ejecutivo para FinOps y Gerencia (transacciones exitosas/fallidas y pérdidas en USD). |
+| Logs de la aplicación | CloudWatch Agent y CloudWatch Logs | Centraliza y persiste los registros transaccionales (`sre_transactions.log`) en un grupo de logs administrado con retención definida, evitando pérdida de evidencia forense si la instancia EC2 se reinicia o escala. |
+| Métrica personalizada desde logs | Filtro métrico de CloudWatch | Transforma eventos de texto plano (`500`, `502`, `503`, `504`) en series temporales numéricas (`Errores5xxIncidente`) en tiempo real sin necesidad de modificar el código fuente de la aplicación transaccional. |
+| Alarma y notificación | CloudWatch Alarms y SNS | Automatiza la detección de desvíos sobre el SLO de errores en menos de 2 minutos y despacha notificaciones inmediatas por correo electrónico al equipo de guardia, eliminando el retraso de detección reportado en el post-mortem (minuto 7). |
+| Costos | Telemetría de costos (`inyector_telemetria_finops.py`) leída desde CloudWatch | Expone el gasto diario acumulado (`UnblendedCost`) desglosado por servicio y rubro dentro del mismo ecosistema de observabilidad, vinculando el consumo de infraestructura con el costo operativo del incidente. |
+| Atribución de gastos | Etiquetas (tags) de AWS | Permite segmentar y auditar costos e infraestructura por dimensión organizacional (`Rubro=Fintech`, `Entorno=Produccion`, `Proyecto=EFT-ADY1103`), facilitando la asignación financiera (chargeback/showback). |
+| Control de presupuesto de costos | Alarma de CloudWatch sobre `UnblendedCost`, con periodo diario y umbral igual al presupuesto diario (presupuesto mensual ÷ 30) | Previene sobrecostos silenciosos por autoescalado descontrolado o retención excesiva de logs al disparar una alerta preventiva en cuanto el gasto diario proyectado supera el presupuesto asignado. |
 
 ---
 
