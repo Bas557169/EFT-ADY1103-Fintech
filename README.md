@@ -7,6 +7,17 @@
 **Empresa y Rubro:** NovaPay SpA (`Fintech`: Pasarela de Pagos y Transferencias Digitales)  
 **Repositorio:** `https://github.com/Bas557169/EFT-ADY1103-Fintech`
 
+## Declaración de uso de IA
+
+En cumplimiento con las normas de integridad académica, se declara el uso de herramientas de Inteligencia Artificial generativa como apoyo en la estructuración y validación documental de este proyecto:
+
+* **Herramienta utilizada:** Google Gemini.
+* **Propósito específico:** Asistencia en la redacción técnica y formateo en Markdown del informe (`README.md`) y de la justificación de arquitectura (`justificacion-arquitectura.md`), validación cruzada de cálculos financieros basados en el post-mortem de referencia (`post-mortem-eft.md`), verificación de expresiones PromQL y revisión de estructura de carpetas para el repositorio. Toda la configuración en AWS (EC2, CloudWatch, SNS), despliegue de contenedores (Prometheus, Grafana), ejecución de simulaciones y captura de evidencias fueron realizados directamente por el estudiante.
+* **Prompts utilizados:**
+  1. *"Ayúdame a redactar la justificación de arquitectura y costos para el rubro Fintech basándome en los datos de `post-mortem-eft.md` y la plantilla `plantilla-justificacion-arquitectura.md`."*
+  2. *"Verifica si la estructura de carpetas en VS Code y las capturas de Grafana y correo SNS cumplen con las evidencias solicitadas."*
+  3. *"Redacta el `README.md` como informe técnico de ingeniería contemplando Introducción, Planteamiento del problema, Objetivos de la observabilidad, Desarrollo de la solución y Conclusiones."*
+
 ---
 
 ## 1. Introducción
