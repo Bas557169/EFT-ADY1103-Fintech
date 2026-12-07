@@ -1,0 +1,31 @@
+# Configuracion global que aplica a todos los trabajos de recoleccion (scrape jobs)
+global:
+  # Frecuencia de extraccion de metricas cada 15 segundos para detectar picos de degradacion DNS y errores 5xx rapidamente
+  scrape_interval: 15s
+  # Tiempo maximo de espera antes de marcar un target como no disponible
+  scrape_timeout: 10s
+  # Frecuencia con la que Prometheus evalua las reglas registradas
+  evaluation_interval: 15s
+
+# Lista de objetivos (targets) desde donde Prometheus extrae telemetria HTTP
+scrape_configs:
+  # Trabajo 1: Automonitoreo del propio servidor Prometheus
+  - job_name: 'prometheus'
+    static_configs:
+      # Endpoint interno de metricas de salud de Prometheus
+      - targets: ['localhost:9090']
+
+  # Trabajo 2: Simulador de transacciones Fintech (NovaPay SpA)
+  - job_name: 'simulador-fintech-eft'
+    # Ruta HTTP donde el script Python expone las metricas en formato OpenMetrics
+    metrics_path: '/metrics'
+    # Intervalo reducido a 5 segundos para capturar con alta granularidad la ventana de 8 minutos del incidente
+    scrape_interval: 5s
+    static_configs:
+      # Apunta al puerto 8000 de la instancia EC2 anfitriona donde corre simulador_incidente_eft.py
+      - targets: ['host.docker.internal:8000']
+        # Etiquetas estaticas agregadas a todas las series para atribución por rubro y entorno
+        labels:
+          rubro: 'Fintech'
+          empresa: 'NovaPay'
+          entorno: 'Produccion'
