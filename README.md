@@ -1,10 +1,10 @@
 # EFT ADY1103 — Observabilidad Full-Stack y FinOps para NovaPay SpA (Fintech)
 
-# Informe Técnico de Observabilidad y FinOps — NovaPay SpA (Fintech)
+# Informe Técnico de Observabilidad y FinOps: NovaPay SpA (Fintech)
 
-**Estudiante:** Bastian Ignacio Rubio Rojas  
-**Asignatura:** ADY1103 — Observabilidad y Monitoreo en la Nube  
-**Empresa y Rubro:** NovaPay SpA (`Fintech` Pasarela de Pagos y Transferencias Digitales)  
+**Estudiante:** [Tu Nombre Completo]  
+**Asignatura:** ADY1103: Observabilidad y Monitoreo en la Nube  
+**Empresa y Rubro:** NovaPay SpA (`Fintech`: Pasarela de Pagos y Transferencias Digitales)  
 **Repositorio:** `https://github.com/Bas557169/EFT-ADY1103-Fintech`
 
 ---
@@ -23,7 +23,7 @@ De acuerdo con el análisis forense registrado en el post-mortem operativo (`pos
 
 ### Comportamiento anómalo observado y simulado
 1. **Minuto 0 a 3 (Operación normal):** El sistema opera dentro de parámetros esperados con una tasa base de errores HTTP 5xx cercana al 0,5 % y resolución DNS entre 1 y 15 ms.
-2. **Minuto 3 (Detonante técnico):** La resolución DNS hacia el proveedor externo de autorizaciones se degrada abruptamente, escalando de **1–15 ms a 150–400 ms**.
+2. **Minuto 3 (Detonante técnico):** La resolución DNS hacia el proveedor externo de autorizaciones se degrada abruptamente, escalando de **1 a 15 ms a 150 a 400 ms**.
 3. **Minuto 3 a 5 (Efecto cascada):** Al carecer de *circuit breakers* y límites de reintentos, los procesos de la aplicación reintentan indefinidamente, provocando fuga y acumulación de **descriptores de archivo (file descriptors)** y saturación de **hilos de ejecución (threads)**.
 4. **Minuto 5 (Pico del incidente):** Los errores **HTTP 5xx alcanzan el 35 % del tráfico total** y el **50 % de las peticiones supera los 2 segundos** (con latencias p95 entre 2 y 5 segundos).
 5. **Minuto 7 a 13 (Detección tardía y recuperación):** Los clientes reportan la caída a soporte en el minuto 7 sin que existiera una alarma técnica previa. Recién en el minuto 9 se diagnostica la causa raíz y en el minuto 11 se ejecuta un reinicio controlado de procesos, recuperando la normalidad en el minuto 13.
@@ -84,10 +84,10 @@ Se implementaron dos capas de alertamiento temprano para evitar falsos positivos
 1. **Alarma CloudWatch + SNS (`alarma-errores-incidente-eft`):** Evalúa la métrica extraída desde logs cada 1 minuto; al superar el umbral de **≥ 12 errores 5xx/minuto** (equivalente al 1 % del tráfico base de 1.200 req/min), transiciona a estado `ALARM` y despacha una notificación inmediata por correo vía **Amazon SNS**.
 2. **Alerta SLO en Grafana (`Alerta-SLO-Errores-5xx-Fintech`):** Evalúa la expresión PromQL de tasa de errores 5xx > `0.01` (1 %) con evaluación cada `1m` y ventana sostenida `For: 2m`, pasando a estado crítico `Firing`.
 
-**Evidencia 1 — Regla de alerta SLO en estado `Firing` (Grafana):**
+**Evidencia 1: Regla de alerta SLO en estado `Firing` (Grafana)**
 ![Alerta Grafana Firing](evidencias/alertas/01-grafana-alerta-firing.png)
 
-**Evidencia 2 — Notificación de alarma recibida por correo electrónico (AWS SNS):**
+**Evidencia 2: Notificación de alarma recibida por correo electrónico (AWS SNS)**
 ![Notificación Correo SNS](evidencias/alertas/02-sns-correo-alerta.png)
 
 ### 4.4. Estrategia FinOps
@@ -99,16 +99,16 @@ Se implementaron dos capas de alertamiento temprano para evitar falsos positivos
 
 Cada dashboard fue diseñado cumpliendo los estándares de estructura (≥ 3 paneles heterogéneos), adaptación de lenguaje por audiencia, títulos/ejes explícitos y semaforización dinámica alineada con los SLA/SLO:
 
-* **Dashboard 01 — Infraestructura (Perfil Técnico SRE):** Lenguaje técnico con paneles de serie temporal, medidores (*gauges*) y estadísticas para `CPUUtilization` (%), `mem_used_percent` (%), `dns_lookup_duration_ms` (ms), descriptores de archivo abiertos e hilos activos. Semaforización en verde (< 15 ms DNS), amarillo (15–100 ms) y rojo (> 100 ms).
+* **Dashboard 01: Infraestructura (Perfil Técnico SRE):** Lenguaje técnico con paneles de serie temporal, medidores (*gauges*) y estadísticas para `CPUUtilization` (%), `mem_used_percent` (%), `dns_lookup_duration_ms` (ms), descriptores de archivo abiertos e hilos activos. Semaforización en verde (< 15 ms DNS), amarillo (15 a 100 ms) y rojo (> 100 ms).
   ![Dashboard Infraestructura](evidencias/dashboards/01-infraestructura-tecnico.png)
 
-* **Dashboard 02 — Negocio Fintech (Perfil Ejecutivo):** Lenguaje orientado a continuidad operacional con paneles de disponibilidad SLA (%), tasa de errores HTTP 5xx (%), latencia p95 (s) y volumen de transacciones exitosas vs. rechazadas. Semaforización estricta en el umbral SLO: verde (≤ 1 % errores / ≤ 1 s p95) y rojo (> 1 % errores / > 1 s p95).
+* **Dashboard 02: Negocio Fintech (Perfil Ejecutivo):** Lenguaje orientado a continuidad operacional con paneles de disponibilidad SLA (%), tasa de errores HTTP 5xx (%), latencia p95 (s) y volumen de transacciones exitosas vs. rechazadas. Semaforización estricta en el umbral SLO: verde (≤ 1 % errores / ≤ 1 s p95) y rojo (> 1 % errores / > 1 s p95).
   ![Dashboard Negocio Fintech](evidencias/dashboards/02-negocio-fintech-ejecutivo.png)
 
-* **Dashboard 03 — Costos y Pérdidas FinOps (Perfil Ejecutivo/Gerencial):** Visualización financiera del gasto diario acumulado (`UnblendedCost` en USD), comparación contra presupuesto diario (USD 15/día) y contador de pérdidas económicas acumuladas por incidente en USD (referencia post-mortem: USD 83.200/evento).
+* **Dashboard 03: Costos y Pérdidas FinOps (Perfil Ejecutivo/Gerencial):** Visualización financiera del gasto diario acumulado (`UnblendedCost` en USD), comparación contra presupuesto diario (USD 15/día) y contador de pérdidas económicas acumuladas por incidente en USD (referencia post-mortem: USD 83.200/evento).
   ![Dashboard Costos FinOps](evidencias/dashboards/03-costos-finops-ejecutivo.png)
 
-* **Dashboard 04 — Vista Unificada en AWS CloudWatch:** Correlación nativa en consola AWS entre errores HTTP 5xx extraídos desde logs, estado de alarmas y métricas de telemetría FinOps.
+* **Dashboard 04: Vista Unificada en AWS CloudWatch:** Correlación nativa en consola AWS entre errores HTTP 5xx extraídos desde logs, estado de alarmas y métricas de telemetría FinOps.
   ![Dashboard Unificado CloudWatch](evidencias/dashboards/04-cloudwatch-unificado.png)
 
 > **Nota sobre Evidencias Dinámicas:** *(Si grabaste GIFs o un video demostrativo mostrando la transición de los 3 dashboards durante la inyección del incidente, enlázalo o reemplaza las rutas `.png` de arriba por `.gif` en `evidencias/dashboards/`)*.
@@ -119,4 +119,4 @@ Cada dashboard fue diseñado cumpliendo los estándares de estructura (≥ 3 pan
 
 La implementación de esta arquitectura de observabilidad full-stack demuestra que monitorear únicamente el estado básico del servidor (como el uso de CPU) resulta insuficiente para proteger servicios transaccionales críticos en el rubro Fintech. Durante el incidente analizado, la degradación se originó en la resolución DNS hacia un tercero y en el agotamiento interno de descriptores de archivo e hilos, señales que permanecieron invisibles hasta que los errores HTTP 5xx alcanzaron el 35 % y los clientes reportaron la caída en el minuto 7.
 
-Al instrumentar métricas granulares de proceso en Prometheus, filtrar logs transaccionales en CloudWatch Logs y vincular ambos orígenes con alertas automatizadas en Grafana y SNS, **el modelo sugerido detecta la anomalía en menos de 2 minutos** (en cuanto la tasa de errores 5xx cruza el umbral SLO del 1 %). Esta detección temprana permite al equipo SRE ejecutar acciones de mitigación inmediatas —o activar mecanismos de *circuit breaking*— antes de que el incidente escale, evitando pérdidas estimadas de hasta **USD 174.720 anuales** frente a una inversión operativa de solo **USD 44,50 mensuales** (optimizable a USD 28,00/mes).
+Al instrumentar métricas granulares de proceso en Prometheus, filtrar logs transaccionales en CloudWatch Logs y vincular ambos orígenes con alertas automatizadas en Grafana y SNS, **el modelo sugerido detecta la anomalía en menos de 2 minutos** (en cuanto la tasa de errores 5xx cruza el umbral SLO del 1 %). Esta detección temprana permite al equipo SRE ejecutar acciones de mitigación inmediatas, o activar mecanismos de *circuit breaking*, antes de que el incidente escale, evitando pérdidas estimadas de hasta **USD 174.720 anuales** frente a una inversión operativa de solo **USD 44,50 mensuales** (optimizable a USD 28,00/mes).
