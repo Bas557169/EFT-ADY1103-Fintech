@@ -2,9 +2,9 @@
 
 # Informe Técnico de Observabilidad y FinOps — NovaPay SpA (Fintech)
 
-**Estudiante:** [Tu Nombre Completo]  
+**Estudiante:** Bastian Ignacio Rubio Rojas  
 **Asignatura:** ADY1103 — Observabilidad y Monitoreo en la Nube  
-**Empresa y Rubro:** NovaPay SpA (`Fintech` — Pasarela de Pagos y Transferencias Digitales)  
+**Empresa y Rubro:** NovaPay SpA (`Fintech` Pasarela de Pagos y Transferencias Digitales)  
 **Repositorio:** `https://github.com/Bas557169/EFT-ADY1103-Fintech`
 
 ---
