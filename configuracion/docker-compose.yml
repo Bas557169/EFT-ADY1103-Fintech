@@ -1,1 +1,51 @@
+# Definicion de version del esquema de Docker Compose
+version: '3.8'
 
+# Definicion de los contenedores que componen la pila local de observabilidad
+services:
+  # Servicio 1: Prometheus (motor de recoleccion y almacenamiento de metricas de series temporales)
+  prometheus:
+    # Imagen oficial estable de Prometheus
+    image: prom/prometheus:latest
+    # Nombre fijo del contenedor para facilitar su administracion y trazabilidad
+    container_name: prometheus-eft
+    # Reinicio automatico si el contenedor falla o se reinicia la instancia EC2
+    restart: unless-stopped
+    # Mapeo del puerto 9090 del host al puerto 9090 interno de la interfaz web y API de Prometheus
+    ports:
+      - "9090:9090"
+    # Montaje de volumen en modo solo lectura (:ro) para inyectar nuestra configuracion personalizada
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # Volumen persistente para conservar el historial de metricas recolectadas
+      - prometheus_data:/prometheus
+    # Permite que el contenedor resuelva el host de la instancia EC2 para raspar el simulador local
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Servicio 2: Grafana (plataforma de visualizacion unificada y alertamiento sobre SLO)
+  grafana:
+    # Imagen oficial de Grafana
+    image: grafana/grafana:latest
+    # Nombre fijo del contenedor de visualizacion
+    container_name: grafana-eft
+    # Reinicio automatico ante caidas del servicio
+    restart: unless-stopped
+    # Mapeo del puerto 3000 del host al puerto 3000 de la consola web de Grafana
+    ports:
+      - "3000:3000"
+    # Variables de entorno para credenciales iniciales de acceso administrativo
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    # Volumen persistente para mantener dashboards, datasources y reglas de alerta configuradas
+    volumes:
+      - grafana_data:/var/lib/grafana
+    # Asegura que Prometheus inicie antes que Grafana para evitar errores de conexion inicial
+    depends_on:
+      - prometheus
+
+# Declaracion de volumenes persistentes administrados por Docker
+volumes:
+  prometheus_data:
+  grafana_data:
